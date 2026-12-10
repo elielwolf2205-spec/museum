@@ -4,193 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מוזיאון מערכת העיכול</title>
-<meta name="claude:search" content="מוזיאון דיגיטלי של מערכת העיכול: לכל איבר יש דף תצוגה עם מודל תלת־ממדי שאפשר לסובב ולהציג במציאות רבודה, ושלט מוזיאון עם המבנה, התפקיד וההתאמה ביניהם. הדפים נפתחים ממדבקות NFC או קודי QR שעל דגם מודפס. נראה כמו שלט תצוגה במוזיאון מדע.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm science-museum gallery, clear for 9th graders
-   IDEA: each organ is an exhibit on a plinth with a printed museum placard
-   PICTURE: the organ itself, large, rotating, with "see it in your room" AR
-   COLOUR: gallery wall white, deep ink, organ coral accent; night = dark gallery
-   TYPE: Frank Ruhl Libre titles (museum lettering) + Heebo body; LAYOUT: exhibit stage on top, placard below */
-:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#15131a);--ink:light-dark(#1d1a24,#efeaf2);--mute:light-dark(#5f5866,#a79fae);--card:light-dark(#ffffff,#211e28);--line:light-dark(#e4ddd6,#35303d);--acc:light-dark(#c8445f,#ff8aa0);--stage:light-dark(#ebe5de,#1c1922)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
-a{color:inherit}
-button,.btn{font:inherit;min-height:44px;border-radius:999px;cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{color-scheme:dark;--bg:#15131a;--ink:#efeaf2;--mute:#a79fae;--acc:#ff8aa0;--card:#211e28;--line:#35303d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center}
+h1{font:700 clamp(30px,8vw,46px)/1.1 "Frank Ruhl Libre",Georgia,serif;margin:12px 0 6px}
+.num{width:76px;height:76px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font:700 34px "Frank Ruhl Libre",serif;margin:0 auto}
+p{color:var(--mute);margin:6px 0 26px;max-width:32ch}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 34px;border-radius:999px;background:var(--acc);color:#1d1a24;font-weight:700;font-size:20px;text-decoration:none}
+.info{display:inline-block;margin-top:22px;color:var(--mute);font-size:15px;padding:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(100%,760px);margin-top:20px}
+.grid a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);text-decoration:none;min-height:52px;display:flex;gap:10px;align-items:center}
+.grid b{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 10px}
+@keyframes s{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
 </style>
 </head>
 <body>
-
-<style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
-.brand{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:19px;text-decoration:none}
-.top a.home{font-size:15px;color:var(--mute);text-decoration:none;padding:10px 4px}
-</style>
-<header class="top"><a class="brand" href="#home">מוזיאון מערכת העיכול</a><a class="home" href="#home">כל המוצגים</a></header>
-
-<style>
-#lobby{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
-#lobby h1{font-size:clamp(32px,5vw,50px)}
-#lobby p.lead{color:var(--mute);max-width:62ch;margin:12px 0 28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
-.tile{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;min-height:64px}
-.tile b{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ink);font-weight:700}
-.tile span{font-weight:500}
-.tile:hover{border-color:var(--acc)}
-</style>
-<main id="lobby" hidden>
-  <h1>מוזיאון מערכת העיכול</h1>
-  <p class="lead">כל מספר על הדגם הוא מוצג. הצמידו טלפון למדבקה או סרקו את הקוד, וקבלו את האיבר בתלת־ממד יחד עם השלט שלו. בכפתור "הצג בחדר" האיבר מופיע בגדול מולכם.</p>
-  <div class="grid" id="grid"></div>
-</main>
-
-<style>
-#exhibit{max-width:1240px;margin:0 auto}
-.stage{position:relative;background:radial-gradient(120% 90% at 50% 20%,var(--card),var(--stage));height:min(62vh,560px);min-height:340px;border-bottom:1px solid var(--line)}
-model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent}
-.num{position:absolute;top:16px;inset-inline-start:16px;width:56px;height:56px;border-radius:50%;background:var(--card);border:2.5px solid var(--ink);display:grid;place-items:center;font:700 24px "Frank Ruhl Libre",serif;z-index:2}
-.ar{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;border:0;padding:0 26px;font-weight:700;font-size:17px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
-.hint{position:absolute;bottom:20px;inset-inline-end:16px;font-size:13px;color:var(--mute)}
-.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;pointer-events:none}
-@media(max-width:600px){.hint{display:none}}
-</style>
-<main id="exhibit" hidden>
-  <div class="stage">
-    <div class="num" id="num">4</div>
-    <div class="load" id="load">טוען את המודל…</div>
-    <model-viewer id="mv" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg" interaction-prompt="none"
-      shadow-intensity="0.9" shadow-softness="0.8" exposure="1.05" environment-image="neutral"
-      ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto">
-      <button slot="ar-button" class="ar">הצג בחדר שלי</button>
-    </model-viewer>
-    <div class="hint">גררו לסיבוב · צבטו להגדלה</div>
-  </div>
-
-<style>
-.placard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,56px);padding:clamp(24px,4vw,48px) max(5vw,16px)}
-.placard h1{font-size:clamp(34px,5vw,52px)}
-.chip{display:inline-block;margin-top:12px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);font-weight:500;font-size:15px}
-.model-note{margin-top:18px;color:var(--mute);font-size:15px}
-.sec{border-top:1px solid var(--line);padding:16px 0}
-.sec:first-child{border-top:0;padding-top:0}
-.sec h2{font-size:20px;margin-bottom:6px}
-.sec p{margin:0;max-width:68ch}
-.nav{display:flex;gap:10px;justify-content:space-between;padding:0 max(5vw,16px) 40px}
-.nav a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;background:var(--card)}
-.nav a:hover{border-color:var(--acc)}
-@media(max-width:760px){.placard{grid-template-columns:1fr}}
-</style>
-  <section class="placard">
-    <div>
-      <h1 id="title">קיבה</h1>
-      <span class="chip" id="type">עיכול מכני וכימי</span>
-      <p class="model-note" id="inmodel"></p>
-    </div>
-    <div>
-      <div class="sec"><h2>מבנה: איך זה נראה</h2><p id="structure"></p></div>
-      <div class="sec"><h2>תפקיד והתאמת המבנה לתפקיד</h2><p id="function"></p></div>
-    </div>
-  </section>
-  <nav class="nav"><a id="prev" href="#">→ <span></span></a><a id="next" href="#"><span></span> ←</a></nav>
-</main>
-
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<main id="app"><div class="spin"></div><p>פותח את המציאות הרבודה…</p></main>
 <script>
 {
-const E = [
- {n:1,id:"o1",name:"פה",m:"head",type:"עיכול מכני וכימי",
-  s:"חלל שמוקף בשפתיים, ובו שתי שורות שיניים: שיניים חדות וצרות בחזית (חותכות) ושיניים רחבות ושטוחות מאחור (טוחנות). באמצע יושבת לשון שרירית וגמישה.",
-  f:"התפקיד הוא לפרק את המזון ולהכין אותו לבליעה. השיניים החדות חותכות והרחבות טוחנות, כך שהמזון מתפרק לחתיכות קטנות ושטח הפנים שלו גדל. ככה לעמילאז ברוק, ואחר כך לאנזימים בקיבה ובמעי, יש יותר מקום לפעול. הלשון השרירית מערבבת את המזון עם הרוק ודוחפת אותו לגרון.",
-  d:"שתי שורות שיניים, לשון וחלל פה פתוח"},
- {n:2,id:"o2",name:"בלוטת רוק",m:"gland",type:"הפרשה",
-  s:"בלוטה קטנה וגבשושית ליד הלחי, וממנה יוצאת צינורית דקה שנפתחת לחלל הפה.",
-  f:"התפקיד הוא להפריש רוק. הצינורית מביאה את הרוק בדיוק למקום שבו נמצא המזון. ברוק יש עמילאז שמתחיל לפרק עמילן, וריר שמרכך את המזון ומאפשר לבלוע אותו.",
-  d:"הבלוטה הצהובה והצינורית שנכנסת לפה"},
- {n:3,id:"o3",name:"ושט",m:"esophagus",type:"אין עיכול, רק הובלה",
-  s:"צינור צר וארוך (בערך 25 ס\"מ) שיורד מהגרון לקיבה. הדופן שלו בנויה משרירים טבעתיים ומשרירים לאורכו, ומבפנים היא מצופה בריר.",
-  f:"התפקיד הוא להוביל את המזון לקיבה. השרירים מתכווצים בגלים (תנועה פריסטלטית) ודוחפים את המזון קדימה, גם כשהגוף שוכב. הריר מחליק את המעבר.",
-  d:"צינור ורוד מהפה עד הקיבה, עם חץ שחור"},
- {n:4,id:"o4",name:"קיבה",m:"stomach",type:"עיכול מכני וכימי",
-  s:"שק רחב בצורת J בצד שמאל של הבטן. הדופן עבה ובנויה משלוש שכבות שריר. מבפנים יש קפלים ובלוטות, וביציאה יש שריר סוגר (פילורוס).",
-  f:"התפקיד הוא ללוש את המזון ולהתחיל לפרק חלבונים. שכבות השריר העבות מתכווצות בכמה כיוונים, לשות את המזון ומערבבות אותו עם מיצי הקיבה. הקפלים מאפשרים לקיבה להתרחב אחרי ארוחה גדולה. הבלוטות מפרישות חומצת מלח ופפסין שמפרק חלבונים, וריר שמגן על הדופן מהחומצה. הסוגר משחרר את המזון לתריסריון רק בכמויות קטנות.",
-  d:"חתך פתוח שבו רואים את הקפלים, ופס אדום כהה עם סיבים שמראה את שכבת השריר"},
- {n:5,id:"o5",name:"כבד",m:"liver",type:"הפרשה",
-  s:"האיבר הפנימי הגדול בגוף. הוא חום כהה, בנוי משתי אונות ויושב בצד ימין של הבטן, מתחת לסרעפת. ממנו יוצאים צינורות.",
-  f:"התפקיד הוא לייצר מרה. בגלל הגודל שלו הוא מייצר הרבה מרה כל הזמן, והצינורות מובילים אותה לכיס המרה. במרה אין אנזימים, אבל היא מפרקת שומן לטיפות קטנות (תחלוב) ומגדילה את שטח הפנים שלו לפעולת האנזימים.",
-  d:"הגוש החום הגדול, עם קו בהיר בין האונות"},
- {n:6,id:"o6",name:"כיס מרה",m:"gallbladder",type:"אגירה והפרשה",
-  s:"שק קטן בצורת אגס, בצבע ירקרק, שיושב מתחת לכבד. הדופן שלו שרירית.",
-  f:"התפקיד הוא לאגור את המרה ולשחרר אותה כשצריך. בזמן שלא אוכלים הוא מרכז את המרה. כשמגיע מזון שומני לתריסריון, הדופן השרירית מתכווצת ומשחררת הרבה מרה בבת אחת.",
-  d:"ה\"אגס\" הירוק מתחת לכבד"},
- {n:7,id:"o7",name:"לבלב",m:"pancreas",type:"הפרשה",
-  s:"בלוטה ארוכה וצרה בצבע צהבהב, שיושבת מתחת לקיבה. הראש הרחב שלה נמצא בתוך הקשת של התריסריון, והזנב הצר פונה שמאלה. לאורכה עובר צינור.",
-  f:"התפקיד הוא להפריש מיץ לבלב. במיץ יש אנזימים לכל שלושת סוגי המזון: עמילאז לפחמימות, טריפסין לחלבונים וליפאז לשומנים. יש בו גם ביקרבונט שמנטרל את החומצה מהקיבה, כי האנזימים במעי פועלים רק בסביבה לא חומצית. הצינור מוביל את המיץ ישר לתריסריון.",
-  d:"הבלוטה הצהובה, עם חץ ירוק מקווקו לאורכה"},
- {n:8,id:"o8",name:"צינורות המרה",m:"gallbladder",type:"הובלת הפרשות",
-  s:"צינורות דקים בצורת Y: צינור מהכבד וצינור מכיס המרה מתאחדים לצינור משותף. הצינור המשותף עובר דרך ראש הלבלב ומתחבר לצינור הלבלב.",
-  f:"התפקיד הוא להוביל את המרה לתריסריון. המרה ומיץ הלבלב נכנסים לתריסריון באותה נקודה, ממש אחרי היציאה מהקיבה, וכך פוגשים את המזון ברגע שהוא מגיע למעי.",
-  d:"הצינורות הירוקים שיורדים מהכבד ומכיס המרה לתריסריון"},
- {n:9,id:"o9",name:"תריסריון",m:"duodenum",type:"עיכול כימי",
-  s:"החלק הראשון של המעי הדק, צינור קצר (בערך 25 ס\"מ) בצורת האות C שעוטפת את ראש הלבלב. בדופן שלו נמצא הפתח של הצינורות.",
-  f:"התפקיד הוא לערבב את המזון עם מיצי העיכול. הצורה מקרבת אותו לפתח של צינורות המרה והלבלב. כאן המזון החומצי מהקיבה מתערבב עם המרה ומיץ הלבלב, והפירוק הכימי של כל סוגי המזון ממשיך.",
-  d:"הצינור הוורוד בצורת C, עם חיצים ירוקים מקווקווים"},
- {n:10,id:"o10",name:"מעי דק",m:"small_intestine",type:"עיכול כימי וספיגה",
-  s:"צינור ארוך מאוד (6–7 מ') וצר, שמקופל בהרבה לולאות במרכז הבטן. הדופן הפנימית מלאה בקפלים, על הקפלים יש בליטות דמויות אצבע (סיסים), ועל התאים של כל סיס יש בליטות זעירות (מיקרו־סיסים). בתוך כל סיס יש נימי דם, והדופן שלו בעובי שכבת תאים אחת.",
-  f:"התפקיד הוא לסיים את הפירוק ולספוג את חומרי המזון לדם. הקפלים, הסיסים והמיקרו־סיסים יוצרים שטח פנים עצום בנפח קטן, וכך הרבה חומרי מזון עוברים לדם בכל רגע בדיפוזיה. הדופן הדקה מקצרת את הדרך, ונימי הדם לוקחים את החומרים מיד הלאה. האורך הרב נותן למזון זמן להתפרק ולהיספג.",
-  d:"הצינור הוורוד המפותל. עיגול 13 מגדיל את הסיסים"},
- {n:11,id:"o11",name:"מעי גס",m:"large_intestine",type:"ספיגה",
-  s:"צינור רחב (בערך 1.5 מ') שמקיף את המעי הדק כמו מסגרת: עולה בצד ימין, עובר לרוחב ויורד בצד שמאל. הדופן בנויה מכיסים (הוסטרות), ולאורכה עוברים פסי שריר. אין בו סיסים.",
-  f:"התפקיד הוא לספוג מים ומלחים וליצור צואה. הכיסים ופסי השריר מאטים את תנועת התוכן, כך שיש זמן לספוג ממנו מים. העיכול כבר הסתיים, ולכן אין צורך בסיסים. חיידקים מועילים שחיים בו מייצרים ויטמין K.",
-  d:"הצינור החום־ורדרד שמקיף את המעי הדק, עם כיסים ופס לאורכו"},
- {n:12,id:"o12",name:"תוספתן",m:"large_intestine",type:"אין עיכול",
-  s:"שלוחה דקה וקטנה (בערך 9 ס\"מ), סגורה בקצה, שיוצאת מתחילת המעי הגס.",
-  f:"יש בו רקמה של מערכת החיסון, ואין לו תפקיד ישיר בעיכול.",
-  d:"ה\"זנב\" הקטן בתחתית המעי הגס בצד שמאל של הלוח"},
- {n:13,id:"o13",name:"סיסים בריאים",m:"villi_healthy",type:"המחשה",
-  s:"בליטות גבוהות ודקות דמויות אצבע, צפופות זו ליד זו על דופן המעי הדק.",
-  f:"הצורה הגבוהה והצפופה מגדילה מאוד את שטח הפנים לספיגה, ולכן חומרי המזון עוברים לדם מהר.",
-  d:"עיגול ההגדלה העליון"},
- {n:14,id:"o14",name:"סיסים בצליאק",m:"villi_celiac",type:"המחשה",
-  s:"אותה דופן, אבל הסיסים נמוכים ושטוחים, כמעט חלקים. בצליאק, גלוטן גורם למערכת החיסון לתקוף את הדופן, והדלקת משטחת את הסיסים.",
-  f:"שטח הפנים קטן בהרבה, ולכן פחות חומרי מזון עוברים לדם בכל רגע. החולים עלולים לסבול מעייפות, ירידה במשקל ומחסור בוויטמינים גם כשהם אוכלים מספיק. תזונה ללא גלוטן מאפשרת לסיסים להתחדש.",
-  d:"עיגול ההגדלה התחתון"},
- {n:15,id:"o15",name:"חלחולת ופי הטבעת",m:"large_intestine",type:"הפרשה (הוצאת פסולת)",
-  s:"הקטע האחרון והישר של המעי הגס, שנגמר בפתח עם שריר סוגר טבעתי.",
-  f:"החלחולת אוגרת את הצואה, והשריר הסוגר מאפשר לשלוט מתי להוציא אותה מהגוף.",
-  d:"הקצה התחתון של המעי הגס, בתחתית הלוח"}
-];
-const $ = id => document.getElementById(id);
-$("grid").innerHTML = E.map(e => `<a class="tile" href="#${e.id}"><b>${e.n}</b><span>${e.name}</span></a>`).join("");
-const mv = $("mv");
-let current = null;
-mv.addEventListener("load", () => $("load").hidden = true);
-mv.addEventListener("error", () => { $("load").hidden = false; $("load").textContent = "לא הצלחתי לטעון את המודל. נסו לרענן את הדף."; });
-mv.addEventListener("progress", ev => { const p = Math.round((ev.detail.totalProgress || 0) * 100); if (p < 100) $("load").textContent = `טוען את המודל… ${p}%`; });
-function loadModel(name) { mv.setAttribute("src", `models/${name}.glb`); }
-function show() {
-  const h = location.hash.slice(1);
-  const i = E.findIndex(e => e.id === h);
-  $("lobby").hidden = i >= 0; $("exhibit").hidden = i < 0;
-  if (i < 0) { document.title = "מוזיאון מערכת העיכול"; return; }
-  const e = E[i];
-  $("num").textContent = e.n; $("title").textContent = e.name; $("type").textContent = e.type;
-  $("structure").textContent = e.s; $("function").textContent = e.f;
-  $("inmodel").textContent = "בדגם: " + e.d;
-  if (current !== e.m) { current = e.m; $("load").hidden = false; $("load").textContent = "טוען את המודל…"; loadModel(e.m); }
-  mv.setAttribute("alt", "מודל תלת־ממדי: " + e.name);
-  const p = E[(i + E.length - 1) % E.length], n = E[(i + 1) % E.length];
-  $("prev").href = "#" + p.id; $("prev").querySelector("span").textContent = `${p.n}. ${p.name}`;
-  $("next").href = "#" + n.id; $("next").querySelector("span").textContent = `${n.n}. ${n.name}`;
-  document.title = `${e.n}. ${e.name} · מוזיאון מערכת העיכול`;
-  window.scrollTo(0, 0);
+const N = ["פה","בלוטת רוק","ושט","קיבה","כבד","כיס מרה","לבלב","צינורות המרה","תריסריון","מעי דק","מעי גס","תוספתן","סיסים בריאים","סיסים בצליאק","חלחולת ופי הטבעת"];
+const app = document.getElementById("app");
+const base = new URL("./", location.href).href;
+const ua = navigator.userAgent;
+const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const android = /Android/i.test(ua);
+function arUrl(id, i) {
+  if (ios) return `${base}ar/${id}.usdz#allowsContentScaling=0`;
+  if (android) {
+    const file = encodeURIComponent(`${base}ar/${id}.glb`);
+    const back = encodeURIComponent(`${base}info.html#${id}`);
+    return `intent://arvr.google.com/scene-viewer/1.0?file=${file}&mode=ar_preferred&resizable=false&title=${encodeURIComponent(N[i])}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${back};end;`;
+  }
+  return `${base}info.html#${id}`;
 }
-addEventListener("hashchange", show);
-show();
+function esc(t) { return t.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+const m = /^#o(\d{1,2})$/.exec(location.hash);
+const i = m ? Number(m[1]) - 1 : -1;
+if (i >= 0 && i < N.length) {
+  const id = "o" + (i + 1);
+  const url = arUrl(id, i);
+  app.innerHTML = `<div class="num">${i + 1}</div><h1>${esc(N[i])}</h1>
+    <p>${ios || android ? "אם המצלמה לא נפתחה מעצמה, לחצו כאן:" : "המציאות הרבודה עובדת בטלפון. במחשב אפשר לראות את המוצג בתלת־ממד:"}</p>
+    <a class="go" href="${url}">${ios || android ? "כניסה למוזיאון במציאות רבודה" : "לתצוגה בתלת־ממד"}</a>
+    <br><a class="info" href="info.html#${id}">מידע על המוצג</a>`;
+  if (ios || android) setTimeout(() => { location.href = url; }, 300);
+} else {
+  app.innerHTML = `<h1>מוזיאון מערכת העיכול</h1><p>בחרו מוצג. בטלפון הוא נפתח ישר במציאות רבודה.</p>
+    <div class="grid">${N.map((n, k) => `<a href="#o${k + 1}"><b>${k + 1}</b>${esc(n)}</a>`).join("")}</div>`;
+}
+addEventListener("hashchange", () => location.reload());
 }
 </script>
 </body>
