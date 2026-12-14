@@ -28,6 +28,7 @@ html,body{margin:0;height:100%;background:#000;font-family:Heebo,system-ui,sans-
 .nav{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 .nav button{font:inherit;font-weight:500;border:1.5px solid #d9cfc1;background:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
 .err{color:var(--acc);font-weight:500}
+.room{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:46px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;font-size:16px}
 .bar{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:10;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
 .bar[hidden]{display:none}
 .bar button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 14px;min-height:46px;background:rgba(250,246,238,.95);box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
@@ -54,6 +55,7 @@ html,body{margin:0;height:100%;background:#000;font-family:Heebo,system-ui,sans-
   <span class="chip" id="ctype"></span>
   <div class="sub">תפקיד והתאמת המבנה לתפקיד</div>
   <p class="txt" id="ctext"></p>
+  <a class="room" id="room" href="../">כניסה למוזיאון במציאות רבודה ←</a>
   <div class="nav"><button id="prev"></button><button id="next"></button></div>
 </div>
 <script type="module">
@@ -98,7 +100,7 @@ async function select(o) {
   sel = o;
   pins.forEach(p => { const a = p.userData.o === o; p.material.map = pinTexture(p.userData.o.n, a); p.material.needsUpdate = true; });
   Object.values(models).forEach(m => m.visible = false);
-  $("cnum").textContent = o.n; $("cname").textContent = o.name; $("ctype").textContent = o.type; $("ctext").textContent = o.f;
+  $("cnum").textContent = o.n; $("cname").textContent = o.name; $("ctype").textContent = o.type; $("ctext").textContent = o.f; $("room").href = "../#" + o.id;
   const i = O.indexOf(o), p = O[(i + O.length - 1) % O.length], n = O[(i + 1) % O.length];
   $("prev").textContent = "→ " + p.name; $("next").textContent = n.name + " ←";
   $("card").hidden = false; $("bar").hidden = true; $("ctext").scrollTop = 0;
