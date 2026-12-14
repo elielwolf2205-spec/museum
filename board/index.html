@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מערכת העיכול – מציאות רבודה על הדגם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22180f;--paper:#faf6ee;--acc:#be3c58;--mute:#6d6257}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;font-family:Heebo,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+#ar{position:fixed;inset:0}
+.start{position:fixed;inset:0;z-index:20;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center}
+.start h1{margin:0;font-size:clamp(26px,7vw,40px);line-height:1.2}
+.start p{margin:0;color:var(--mute);font-size:17px;max-width:420px;line-height:1.6}
+.btn{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:999px;padding:14px 30px;min-height:52px;background:var(--acc);color:#fff;cursor:pointer}
+.hint{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10;background:rgba(250,246,238,.94);border-radius:999px;padding:9px 18px;font-weight:500;font-size:15px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.card{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:10;background:var(--paper);border-radius:18px;padding:16px 18px 12px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-height:46vh;display:flex;flex-direction:column}
+.card[hidden],.hint[hidden]{display:none}
+.head{display:flex;align-items:center;gap:12px}
+.num{flex:none;width:42px;height:42px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:19px;background:#fff}
+.head h2{margin:0;font-size:24px;flex:1}
+.x{font:inherit;border:0;background:none;font-size:26px;width:44px;height:44px;cursor:pointer;color:var(--mute)}
+.chip{align-self:flex-start;margin:8px 0 6px;padding:3px 13px;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);font-weight:500;font-size:14px}
+.sub{font-weight:700;font-size:15px;margin:4px 0 2px}
+.txt{overflow:auto;line-height:1.6;font-size:16px;margin:0;padding-inline-end:4px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.nav button{font:inherit;font-weight:500;border:1.5px solid #d9cfc1;background:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.err{color:var(--acc);font-weight:500}
+</style>
+<script type="importmap">
+{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+ "mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div class="start" id="start">
+  <h1>מערכת העיכול<br>מציאות רבודה על הדגם</h1>
+  <p>כוונו את המצלמה אל הלוח של הדגם, מלמעלה ובאור טוב. כשהלוח מזוהה, יופיעו מספרים מעל האיברים. לחצו על מספר, והאיבר יקפוץ מהלוח עם ההסבר שלו.</p>
+  <button class="btn" id="go">פתיחת מצלמה</button>
+  <p id="msg"></p>
+</div>
+<div class="hint" id="hint" hidden></div>
+<div class="card" id="card" hidden>
+  <div class="head"><div class="num" id="cnum"></div><h2 id="cname"></h2><button class="x" id="close" aria-label="סגירה">×</button></div>
+  <span class="chip" id="ctype"></span>
+  <div class="sub">תפקיד והתאמת המבנה לתפקיד</div>
+  <p class="txt" id="ctext"></p>
+  <div class="nav"><button id="prev"></button><button id="next"></button></div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MindARThree } from "mindar-image-three";
+
+const O = [{"n": 1, "id": "o1", "name": "פה", "m": "head", "type": "מכני + כימי", "f": "בקדמת הפה נמצאות שיניים חדות וצרות (חותכות), ומאחור שיניים רחבות ושטוחות יותר (טוחנות). החותכות חותכות את המזון והטוחנות טוחנות אותו לחתיכות קטנות ובכך מגדילות את יחס שטח הפנים לנפח שלו. הגדלת שטח הפנים מאפשר לאנזים \"עמילאז\" שברוק וגם לאנזימים בקיבה ובמעי הדק לבוא במגע עם שטח רב יותר של המזון ולפרק אותו ביעילות ובמהירות. הלשון בפה בנויה משרירים המסודרים בכיוונים שונים, מה שמאפשר לה גמישות גבוהה ואיפשור לערבוב המזון עם הרוק (לייעול פירוק העמילן) ולדחוף את המזון אל הלוע לבליעה.", "px": [304, 150]}, {"n": 3, "id": "o3", "name": "ושט", "m": "esophagus", "type": "אין עיכול - רק הובלה", "f": "הוושט הוא צינור צר וארוך. דופן הוושט בנויה משכבות שריר היוצרות תנועה \"פריסטלטית\" (תנועה גלית) לדחיפת המזון קדימה ללא תלות בכוח הכבידה. מבפנים הוא מצופה בריר חלק המפחית חיכוך ומגן מפני שחיקה. בכך המבנה שלו מאפשר העברה מהירה ובטוחה של המזון מבית הבליעה אל הקיבה.", "px": [304, 380]}, {"n": 4, "id": "o4", "name": "קיבה", "m": "stomach", "type": "מכני + כימי", "f": "דופן הקיבה עבה ובנויה משלוש שכבות שרירים המתכווצות בכיוונים שונים ומייעלות את לישת המזון (עיכול מכני). מבפנים יש קפלים המאפשרים לקיבה להתרחב ולהכיל נפח מזון גדול. בנוסף, בדופן הקיבה יש בלוטות המפרישות חומצת מלח ואנזים \"פפסין\" לפירוק חלבונים (עיכול כימי), לצד שכבת ריר המגנה על הדופן מפני החומציות והאנזים. ביציאה מהקיבה נמצא שריר סוגר (נקרא \"פילורוס\") המשחרר את המזון לתריסריון במנות קטנות, ובכך מאפשר זמן מספיק להשלמת העיכול והספיגה במעי הדק.", "px": [420, 620]}, {"n": 10, "id": "o10", "name": "מעי דק", "m": "small_intestine", "type": "כימי + ספיגה", "f": "המעי הדק הוא צינור ארוך מאוד, המקופל בהרבה לולאות, ולכן הוא נכנס בבטן למרות האורך. בזכות האורך, המזון עובר בו לאט ויש לו מספיק זמן להתפרק עד הסוף ולהיספג. דופן המעי הדק בתצורת שכבות של התקפלויות, עליהן בליטות זעירות הנקראות \"סיסים\" ועל גבי תאי האפיתל שלהם בליטות מיקרוסקופיות הנקראות \"מיקרו סיסים\". המבנה לפי שכבות זה מגדיל משמעותית את יחס שטח הפנים לנפח של המעי בכך הוא בא במגע רב עם המזון. התאמה מבנית זו מייעלת את תהליך הספיגה של תוצרי העיכול (לדוגמה: גלוקוז וחומצות אמינו) ומאפשרת למולקולות רבות לעבור בו זמנית ובמהירות גבוהה עוד לפני שהמזון ממשיך למעי הגס.", "px": [270, 1070]}, {"n": 11, "id": "o11", "name": "מעי גס", "m": "large_intestine", "type": "ספיגה", "f": "המעי הגס הוא צינור רחב שהדופן שלו בנויה מכיסים (הוסטרות), ולאורכו עוברים פסי שריר. הכיסים ופסי השריר מאטים את תנועת התוכן ומאפשר זמן מספיק לספוג מים ומלחים וליצירת צואה. הקוטר הרחב מאפשר לאגור את הפסולת עד להפרשתה. בניגוד למעי הדק, אין במעי הגס סיסים מכיוון שפירוק המזון וספיגתו כבר הסתיימו ואין צורך בשטח פנים גדול.", "px": [60, 1020]}];
+const TW = 520, TH = 1360, AH = TH / TW;            // target: width 1, height AH
+const pos = p => new THREE.Vector3(p[0] / TW - 0.5, (0.5 - p[1] / TH) * AH, 0);
+const $ = id => document.getElementById(id);
+
+let mind, anchor, found = false, sel = null, t0 = performance.now();
+const pins = [], models = {}, loader = new GLTFLoader();
+
+function pinTexture(n, active) {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.beginPath(); g.arc(128, 128, 112, 0, Math.PI * 2);
+  g.fillStyle = active ? "#be3c58" : "#ffffff"; g.fill();
+  g.lineWidth = 16; g.strokeStyle = active ? "#ffffff" : "#be3c58"; g.stroke();
+  g.fillStyle = active ? "#ffffff" : "#22180f"; g.font = "bold 120px Heebo, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 128, 136);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function hint(t) { $("hint").textContent = t; $("hint").hidden = !t; }
+
+function loadModel(o) {
+  if (models[o.id]) return Promise.resolve(models[o.id]);
+  return new Promise((res, rej) => loader.load("../models/" + o.m + ".glb", g => {
+    const m = g.scene, box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    m.position.sub(c);
+    const wrap = new THREE.Group(); wrap.add(m);
+    wrap.scale.setScalar(0.62 / Math.max(size.x, size.y));
+    wrap.visible = false; anchor.group.add(wrap);
+    models[o.id] = wrap; res(wrap);
+  }, undefined, rej));
+}
+
+async function select(o) {
+  sel = o;
+  pins.forEach(p => { const a = p.userData.o === o; p.material.map = pinTexture(p.userData.o.n, a); p.material.needsUpdate = true; });
+  Object.values(models).forEach(m => m.visible = false);
+  $("cnum").textContent = o.n; $("cname").textContent = o.name; $("ctype").textContent = o.type; $("ctext").textContent = o.f;
+  const i = O.indexOf(o), p = O[(i + O.length - 1) % O.length], n = O[(i + 1) % O.length];
+  $("prev").textContent = "→ " + p.name; $("next").textContent = n.name + " ←";
+  $("card").hidden = false; $("ctext").scrollTop = 0;
+  if (found) hint("");
+  try {
+    const m = await loadModel(o);
+    if (sel !== o) return;
+    const v = pos(o.px); m.userData.base = new THREE.Vector3(0, v.y, 0.32); m.visible = true; t0 = performance.now();
+  } catch (e) { hint("לא הצלחתי לטעון את המודל"); }
+}
+function clearSel() {
+  sel = null; $("card").hidden = true;
+  Object.values(models).forEach(m => m.visible = false);
+  pins.forEach(p => { p.material.map = pinTexture(p.userData.o.n, false); p.material.needsUpdate = true; });
+  if (found) hint("לחצו על מספר כדי לראות את האיבר");
+}
+
+async function start() {
+  $("go").disabled = true; $("msg").textContent = "פותח מצלמה…";
+  mind = new MindARThree({ container: $("ar"), imageTargetSrc: "board.mind", uiScanning: "yes", uiLoading: "yes", filterMinCF: 0.0001, filterBeta: 0.001 });
+  const { renderer, scene, camera } = mind;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x886655, 2.2));
+  const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(0.5, 1, 2); scene.add(d);
+  anchor = mind.addAnchor(0);
+  for (const o of O) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pinTexture(o.n, false), depthTest: false }));
+    s.scale.set(0.11, 0.11, 1); s.position.copy(pos(o.px)).setZ(0.03); s.renderOrder = 5;
+    s.userData.o = o; anchor.group.add(s); pins.push(s);
+  }
+  anchor.onTargetFound = () => { found = true; if (!sel) hint("לחצו על מספר כדי לראות את האיבר"); else hint(""); };
+  anchor.onTargetLost = () => { found = false; hint("כוונו שוב אל הלוח"); };
+  const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown", e => {
+    if (!found) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(v2, camera);
+    const hit = ray.intersectObjects(pins)[0];
+    if (hit) select(hit.object.userData.o);
+  });
+  try { await mind.start(); }
+  catch (e) { $("go").disabled = false; $("msg").innerHTML = '<span class="err">לא הצלחתי לפתוח את המצלמה. צריך לאשר גישה למצלמה ולנסות שוב.</span>'; return; }
+  $("start").hidden = true; $("start").style.display = "none";
+  hint("כוונו את המצלמה אל הלוח");
+  const want = O.find(o => "#" + o.id === location.hash); if (want) select(want);
+  O.forEach(o => loadModel(o).catch(() => {}));
+  renderer.setAnimationLoop(() => {
+    if (sel && models[sel.id] && models[sel.id].visible) {
+      const m = models[sel.id], t = (performance.now() - t0) / 1000, b = m.userData.base;
+      const k = Math.min(1, t / 0.6), e = 1 - Math.pow(1 - k, 3);
+      m.position.set(b.x, b.y, 0.02 + (b.z - 0.02) * e + Math.sin(t * 1.6) * 0.012 * e);
+      m.rotation.y = Math.sin(t * 0.7) * 0.45;
+    }
+    renderer.render(scene, camera);
+  });
+}
+$("go").onclick = start;
+$("close").onclick = clearSel;
+$("prev").onclick = () => { const i = O.indexOf(sel); select(O[(i + O.length - 1) % O.length]); };
+$("next").onclick = () => { const i = O.indexOf(sel); select(O[(i + 1) % O.length]); };
+</script>
+</body>
+</html>
