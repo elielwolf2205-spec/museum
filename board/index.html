@@ -28,6 +28,9 @@ html,body{margin:0;height:100%;background:#000;font-family:Heebo,system-ui,sans-
 .nav{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 .nav button{font:inherit;font-weight:500;border:1.5px solid #d9cfc1;background:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
 .err{color:var(--acc);font-weight:500}
+.bar{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:10;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
+.bar[hidden]{display:none}
+.bar button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 14px;min-height:46px;background:rgba(250,246,238,.95);box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
 </style>
 <script type="importmap">
 {"imports":{
@@ -45,6 +48,7 @@ html,body{margin:0;height:100%;background:#000;font-family:Heebo,system-ui,sans-
   <p id="msg"></p>
 </div>
 <div class="hint" id="hint" hidden></div>
+<div class="bar" id="bar" hidden></div>
 <div class="card" id="card" hidden>
   <div class="head"><div class="num" id="cnum"></div><h2 id="cname"></h2><button class="x" id="close" aria-label="סגירה">×</button></div>
   <span class="chip" id="ctype"></span>
@@ -97,7 +101,7 @@ async function select(o) {
   $("cnum").textContent = o.n; $("cname").textContent = o.name; $("ctype").textContent = o.type; $("ctext").textContent = o.f;
   const i = O.indexOf(o), p = O[(i + O.length - 1) % O.length], n = O[(i + 1) % O.length];
   $("prev").textContent = "→ " + p.name; $("next").textContent = n.name + " ←";
-  $("card").hidden = false; $("ctext").scrollTop = 0;
+  $("card").hidden = false; $("bar").hidden = true; $("ctext").scrollTop = 0;
   if (found) hint("");
   try {
     const m = await loadModel(o);
@@ -106,10 +110,10 @@ async function select(o) {
   } catch (e) { hint("לא הצלחתי לטעון את המודל"); }
 }
 function clearSel() {
-  sel = null; $("card").hidden = true;
+  sel = null; $("card").hidden = true; $("bar").hidden = false;
   Object.values(models).forEach(m => m.visible = false);
   pins.forEach(p => { p.material.map = pinTexture(p.userData.o.n, false); p.material.needsUpdate = true; });
-  if (found) hint("לחצו על מספר כדי לראות את האיבר");
+  if (found) hint("לחצו על מספר או על כפתור למטה");
 }
 
 async function start() {
@@ -126,13 +130,13 @@ async function start() {
     s.userData.o = o; anchor.group.add(s); pins.push(s);
   }
   window.__dbg = { pins, camera };
-  anchor.onTargetFound = () => { found = true; if (!sel) hint("לחצו על מספר כדי לראות את האיבר"); else hint(""); };
+  anchor.onTargetFound = () => { found = true; if (!sel) hint("לחצו על מספר או על כפתור למטה"); else hint(""); };
   anchor.onTargetLost = () => { found = false; hint("כוונו שוב אל הלוח"); };
   // tap: pick the pin nearest to the finger on screen (generous radius), listening on the whole window
   const tmp = new THREE.Vector3();
   window.addEventListener("pointerdown", e => {
-    if (!found || e.target.closest(".card,.hint,.start")) return;
-    let best = null, bd = 60;
+    if (!anchor.group.visible || e.target.closest(".card,.hint,.start,.bar")) return;
+    let best = null, bd = 90;
     for (const s of pins) {
       s.getWorldPosition(tmp).project(camera);
       const x = (tmp.x + 1) / 2 * innerWidth, y = (1 - tmp.y) / 2 * innerHeight;
@@ -145,6 +149,8 @@ async function start() {
   catch (e) { $("go").disabled = false; $("msg").innerHTML = '<span class="err">לא הצלחתי לפתוח את המצלמה. צריך לאשר גישה למצלמה ולנסות שוב.</span>'; return; }
   $("start").hidden = true; $("start").style.display = "none";
   hint("כוונו את המצלמה אל הלוח");
+  for (const o of O) { const b = document.createElement("button"); b.textContent = o.n + " " + o.name; b.onclick = () => select(o); $("bar").append(b); }
+  $("bar").hidden = false;
   const want = O.find(o => "#" + o.id === location.hash); if (want) select(want);
   O.forEach(o => loadModel(o).catch(() => {}));
   renderer.setAnimationLoop(() => {
