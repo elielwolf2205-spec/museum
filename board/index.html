@@ -122,20 +122,25 @@ async function start() {
   anchor = mind.addAnchor(0);
   for (const o of O) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pinTexture(o.n, false), depthTest: false }));
-    s.scale.set(0.11, 0.11, 1); s.position.copy(pos(o.px)).setZ(0.03); s.renderOrder = 5;
+    s.scale.set(0.13, 0.13, 1); s.position.copy(pos(o.px)).setZ(0.03); s.renderOrder = 5;
     s.userData.o = o; anchor.group.add(s); pins.push(s);
   }
+  window.__dbg = { pins, camera };
   anchor.onTargetFound = () => { found = true; if (!sel) hint("לחצו על מספר כדי לראות את האיבר"); else hint(""); };
   anchor.onTargetLost = () => { found = false; hint("כוונו שוב אל הלוח"); };
-  const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
-  renderer.domElement.addEventListener("pointerdown", e => {
-    if (!found) return;
-    const r = renderer.domElement.getBoundingClientRect();
-    v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(v2, camera);
-    const hit = ray.intersectObjects(pins)[0];
-    if (hit) select(hit.object.userData.o);
-  });
+  // tap: pick the pin nearest to the finger on screen (generous radius), listening on the whole window
+  const tmp = new THREE.Vector3();
+  window.addEventListener("pointerdown", e => {
+    if (!found || e.target.closest(".card,.hint,.start")) return;
+    let best = null, bd = 60;
+    for (const s of pins) {
+      s.getWorldPosition(tmp).project(camera);
+      const x = (tmp.x + 1) / 2 * innerWidth, y = (1 - tmp.y) / 2 * innerHeight;
+      const dd = Math.hypot(x - e.clientX, y - e.clientY);
+      if (dd < bd) { bd = dd; best = s; }
+    }
+    if (best) select(best.userData.o);
+  }, true);
   try { await mind.start(); }
   catch (e) { $("go").disabled = false; $("msg").innerHTML = '<span class="err">לא הצלחתי לפתוח את המצלמה. צריך לאשר גישה למצלמה ולנסות שוב.</span>'; return; }
   $("start").hidden = true; $("start").style.display = "none";
